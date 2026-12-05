@@ -19,9 +19,9 @@
 		framebuffer@9c000000 {
 			compatible = "simple-framebuffer";
 			reg = <0x00 0x9c000000 0x00 0x2400000>;
-			width = <0x438>;
-			height = <0x924>;
-			stride = <0x10e0>;
+			width = <0x5a0>;
+			height = <0xc30>;
+			stride = <0x1680>;
 			format = "a8r8g8b8";
 			clocks = <0x02 0x15 0x02 0x16>;
 			status = "disabled";
@@ -1978,8 +1978,17 @@
 				#size-cells = <0x00>;
 				interconnects = <0x23 0x04 0x07 0x07 0x01 0x07 0x06 0x00 0x03 0x38 0x1f 0x03 0x23 0x04 0x07 0x07 0x01 0x07>;
 				interconnect-names = "qup-core", "qup-config", "qup-memory";
-				status = "disabled";
+				status = "okay";
+				clock-frequency = <0x61a80>;
 				phandle = <0x265>;
+
+				touchscreen@48 {
+					compatible = "samsung,s6sy761";
+					reg = <0x48>;
+					interrupts-extended = <0x3b 0x7a 0x08>;
+					avdd-supply = <0x13c>;
+					vdd-supply = <0x13c>;
+				};
 			};
 
 			spi@c80000 {
@@ -2060,6 +2069,7 @@
 
 				touchscreen@5d {
 					compatible = "goodix,gt9889";
+					status = "disabled";
 					reg = <0x5d>;
 					interrupts-extended = <0x3b 0x7a 0x02>;
 					goodix,reset-gpio = <0x3b 0x36 0x00>;
