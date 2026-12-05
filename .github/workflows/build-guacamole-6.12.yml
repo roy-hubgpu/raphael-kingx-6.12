@@ -22,27 +22,18 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Install Build Dependencies
+      - name: Install Build Dependencies & Clang
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             bc bison build-essential ccache curl flex git \
             libelf-dev libssl-dev libncurses-dev python3 \
-            unzip xz-utils zip zstd rsync device-tree-compiler
-
-      - name: Setup Clang Toolchain
-        run: |
-          mkdir -p $HOME/clang
-          CLANG_URL=$(curl -s https://api.github.com/repos/ZyCromerZ/Clang/releases/latest | grep "browser_download_url.*tar.gz" | head -n 1 | cut -d '"' -f 4)
-          echo "Downloading: $CLANG_URL"
-          curl -L "$CLANG_URL" -o clang.tar.gz
-          tar -xf clang.tar.gz -C $HOME/clang
-          rm -f clang.tar.gz
-          $HOME/clang/bin/clang --version
+            unzip xz-utils zip zstd rsync device-tree-compiler \
+            clang lld llvm
+          clang --version
 
       - name: Configure & Build Kernel
         run: |
-          export PATH="$HOME/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
           DEFCONFIG="${{ github.event.inputs.defconfig || 'guacamole_defconfig' }}"
