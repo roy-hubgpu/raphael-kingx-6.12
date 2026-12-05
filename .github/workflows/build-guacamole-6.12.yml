@@ -1,0 +1,99 @@
+name: Build 6.12 Kernel (Guacamole)
+
+on:
+  workflow_dispatch:
+    inputs:
+      defconfig:
+        description: 'Target defconfig under arch/arm64/configs/'
+        required: true
+        default: 'guacamole_defconfig'
+  push:
+    branches:
+      - 'guacamole-6.12'
+      - 'test/raphghost-6.12-sm8150-safe'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Kernel Source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex git \
+            libelf-dev libssl-dev libncurses-dev python3 \
+            unzip xz-utils zip zstd rsync device-tree-compiler
+
+      - name: Setup Clang Toolchain
+        run: |
+          mkdir -p $HOME/clang
+          CLANG_URL=$(curl -s https://api.github.com/repos/ZyCromerZ/Clang/releases/latest | grep "browser_download_url.*tar.gz" | head -n 1 | cut -d '"' -f 4)
+          echo "Downloading: $CLANG_URL"
+          curl -L "$CLANG_URL" -o clang.tar.gz
+          tar -xf clang.tar.gz -C $HOME/clang
+          rm -f clang.tar.gz
+          $HOME/clang/bin/clang --version
+
+      - name: Configure & Build Kernel
+        run: |
+          export PATH="$HOME/clang/bin:$PATH"
+          export ARCH=arm64
+          export SUBARCH=arm64
+          DEFCONFIG="${{ github.event.inputs.defconfig || 'guacamole_defconfig' }}"
+          echo "Building with defconfig: $DEFCONFIG"
+
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 "$DEFCONFIG"
+          make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+            CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip \
+            Image.gz dtbs
+
+      - name: Package AnyKernel3 Zip
+        run: |
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
+          cp out/arch/arm64/boot/Image.gz AnyKernel3/
+          if ls out/arch/arm64/boot/dts/qcom/*guacamole*.dtb 1> /dev/null 2>&1; then
+            cat out/arch/arm64/boot/dts/qcom/*guacamole*.dtb > AnyKernel3/dtb
+          else
+            cat out/arch/arm64/boot/dts/qcom/sm8150-mtp.dtb > AnyKernel3/dtb
+          fi
+
+          cat << 'EOF' > AnyKernel3/anykernel.sh
+          ### AnyKernel3 Ramdisk Mod Script
+          properties() { '
+          kernel.string=KingX 6.12 Port (Guacamole)
+          do.devicecheck=1
+          do.cleanup=1
+          device.name1=guacamole
+          device.name2=OnePlus7Pro
+          device.name3=GM1910
+          '; }
+
+          BLOCK=/dev/block/bootdevice/by-name/boot;
+          IS_SLOT_DEVICE=1;
+          RAMDISK_COMPRESSION=auto;
+          PATCH_VBMETA_FLAG=auto;
+
+          . tools/ak3-core.sh;
+
+          cat $AKHOME/Image.gz $AKHOME/dtb > $AKHOME/Image.gz-dtb;
+          rm -f $AKHOME/Image.gz $AKHOME/dtb;
+
+          split_boot;
+          flash_boot;
+          EOF
+
+          cd AnyKernel3
+          zip -r9 ../Guacamole-6.12-test.zip . -x ".git*" "README.md"
+
+      - name: Upload Kernel Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Guacamole-6.12-test
+          path: Guacamole-6.12-test.zip
