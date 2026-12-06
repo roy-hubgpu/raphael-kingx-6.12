@@ -73,9 +73,6 @@ jobs:
 
           . tools/ak3-core.sh;
 
-          cat $AKHOME/Image.gz $AKHOME/dtb > $AKHOME/Image.gz-dtb;
-          rm -f $AKHOME/Image.gz $AKHOME/dtb;
-
           split_boot;
           flash_boot;
           EOF
