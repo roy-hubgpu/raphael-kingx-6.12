@@ -681,26 +681,6 @@ int rpmh_rsc_send_data(struct rsc_drv *drv, const struct tcs_request *msg)
 	__tcs_buffer_write(drv, tcs_id, 0, msg);
 	__tcs_set_trigger(drv, tcs_id, true);
 
-	if (msg->state == RPMH_ACTIVE_ONLY_STATE) {
-		int poll_cnt;
-		u32 irq_st = 0;
-		for (poll_cnt = 0; poll_cnt < 500; poll_cnt++) {
-			if (!test_bit(tcs_id, drv->tcs_in_use))
-				break;
-			irq_st = readl_relaxed(drv->tcs_base + drv->regs[RSC_DRV_IRQ_STATUS]);
-			if (irq_st & BIT(tcs_id)) {
-				local_irq_disable();
-				tcs_tx_done(0, drv);
-				local_irq_enable();
-				break;
-			}
-			udelay(10);
-		}
-		if (test_bit(tcs_id, drv->tcs_in_use))
-			pr_err_once("rpmh-rsc: poll timeout tcs=%d irq_st=0x%x\n",
-				    tcs_id, irq_st);
-	}
-
 	return 0;
 }
 
