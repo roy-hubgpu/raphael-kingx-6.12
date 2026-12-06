@@ -43,27 +43,37 @@ jobs:
           make -j$(nproc) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
             CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
             OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip \
-            Image.gz dtbs
+            Image dtbs
 
       - name: Package AnyKernel3 Zip
         run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
-          cp out/arch/arm64/boot/Image.gz AnyKernel3/
+          cp out/arch/arm64/boot/Image AnyKernel3/
           if ls out/arch/arm64/boot/dts/qcom/*guacamole*.dtb 1> /dev/null 2>&1; then
             cat out/arch/arm64/boot/dts/qcom/*guacamole*.dtb > AnyKernel3/dtb
           else
             cat out/arch/arm64/boot/dts/qcom/sm8150-mtp.dtb > AnyKernel3/dtb
           fi
 
-          # 生成空的 dummy dtbo.img，避免 ABL 把 4.14 舊 DTBO 疊加到 6.12 DTB 上導致直接退回 Fastboot
+          # 生成帶有 OnePlus/OPlus 18821 (0x4985) 專案識別碼與空 fragment@0 的 dummy dtbo.img
           cat << 'DTSEOF' > dummy_dtbo.dts
           /dts-v1/;
           /plugin/;
           / {
+            model = "Qualcomm Technologies, Inc. SM8150 MTP 18821";
+            compatible = "qcom,sm8150-mtp", "qcom,sm8150", "qcom,mtp";
             qcom,board-id = <0x08 0x00>;
+            oplus,dtsi_no = <0x4985>;
+            oplus,pcb_range = <0x00 0x37>;
+
+            fragment@0 {
+              target = <&soc>;
+              __overlay__ {
+              };
+            };
           };
           DTSEOF
-          dtc -I dts -O dtb -o dummy_dtbo.dtb dummy_dtbo.dts
+          dtc -@ -I dts -O dtb -o dummy_dtbo.dtb dummy_dtbo.dts
           python3 -c '
           import struct
           dt = open("dummy_dtbo.dtb", "rb").read()

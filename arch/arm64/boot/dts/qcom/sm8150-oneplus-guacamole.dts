@@ -4,11 +4,15 @@
 	interrupt-parent = <0x01>;
 	#address-cells = <0x02>;
 	#size-cells = <0x02>;
-	model = "OnePlus 7 Pro (guacamole)";
+	model = "Qualcomm Technologies, Inc. SM8150 v2 SoC";
 	compatible = "oneplus,guacamole", "qcom,sm8150";
 	chassis-type = "handset";
+	qcom,msm-name = "SM8150 V2";
 	qcom,msm-id = <0x153 0x20000>;
+	qcom,pmic-name = "PM8150";
 	qcom,board-id = <0x08 0x00>;
+	oplus,dtsi_no = <0x4985>;
+	oplus,pcb_range = <0x00 0x37>;
 
 	chosen {
 		#address-cells = <0x02>;
