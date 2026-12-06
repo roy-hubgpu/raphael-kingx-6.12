@@ -55,6 +55,23 @@ jobs:
             cat out/arch/arm64/boot/dts/qcom/sm8150-mtp.dtb > AnyKernel3/dtb
           fi
 
+          # 生成空的 dummy dtbo.img，避免 ABL 把 4.14 舊 DTBO 疊加到 6.12 DTB 上導致直接退回 Fastboot
+          cat << 'DTSEOF' > dummy_dtbo.dts
+          /dts-v1/;
+          /plugin/;
+          / {
+            qcom,board-id = <0x08 0x00>;
+          };
+          DTSEOF
+          dtc -I dts -O dtb -o dummy_dtbo.dtb dummy_dtbo.dts
+          python3 -c '
+          import struct
+          dt = open("dummy_dtbo.dtb", "rb").read()
+          hdr = struct.pack(">8I", 0xd7b7ab1e, 32 + 32 + len(dt), 32, 32, 1, 32, 4096, 0)
+          ent = struct.pack(">8I", len(dt), 64, 0, 0, 0, 0, 0, 0)
+          open("AnyKernel3/dtbo.img", "wb").write(hdr + ent + dt)
+          '
+
           cat << 'EOF' > AnyKernel3/anykernel.sh
           ### AnyKernel3 Ramdisk Mod Script
           properties() { '
@@ -75,6 +92,7 @@ jobs:
 
           split_boot;
           flash_boot;
+          flash_generic dtbo;
           EOF
 
           cd AnyKernel3
