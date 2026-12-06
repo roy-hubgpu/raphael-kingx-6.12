@@ -437,6 +437,17 @@ static void enable_tcs_irq(struct rsc_drv *drv, int tcs_id, bool enable)
  *
  * Return: IRQ_HANDLED
  */
+static int dbg_irq;
+
+void rpmh_rsc_debug_dump(struct rsc_drv *drv)
+{
+	pr_err("rpmh-dbg: drv_id=%d ver=%d.%d irq=%d irq_en=0x%x irq_st=0x%x in_use=0x%lx\n",
+	       drv->id, drv->ver.major, drv->ver.minor, dbg_irq,
+	       readl_relaxed(drv->tcs_base + drv->regs[RSC_DRV_IRQ_ENABLE]),
+	       readl_relaxed(drv->tcs_base + drv->regs[RSC_DRV_IRQ_STATUS]),
+	       drv->tcs_in_use[0]);
+}
+
 static irqreturn_t tcs_tx_done(int irq, void *p)
 {
 	struct rsc_drv *drv = p;
@@ -1095,6 +1106,7 @@ static int rpmh_rsc_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
+	dbg_irq = irq;
 	dev_err(&pdev->dev, "rpmh-rsc: drv_id=%d ver=%d.%d irq=%d irq_en=0x%x\n",
 		drv->id, drv->ver.major, drv->ver.minor, irq,
 		readl_relaxed(drv->tcs_base + drv->regs[RSC_DRV_IRQ_ENABLE]));
