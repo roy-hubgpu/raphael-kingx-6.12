@@ -1095,8 +1095,9 @@ static int rpmh_rsc_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
-	dev_info(&pdev->dev, "rpmh-rsc: drv_id=%d ver=%d.%d irq=%d\n",
-		 drv->id, drv->ver.major, drv->ver.minor, irq);
+	dev_err(&pdev->dev, "rpmh-rsc: drv_id=%d ver=%d.%d irq=%d irq_en=0x%x\n",
+		drv->id, drv->ver.major, drv->ver.minor, irq,
+		readl_relaxed(drv->tcs_base + drv->regs[RSC_DRV_IRQ_ENABLE]));
 
 	/*
 	 * CPU PM/genpd notification are not required for controllers that support
