@@ -28,7 +28,7 @@
 			stride = <0x1680>;
 			format = "a8r8g8b8";
 			clocks = <0x02 0x15 0x02 0x16>;
-			status = "disabled";
+			status = "okay";
 			phandle = <0x1fd>;
 		};
 	};
@@ -872,7 +872,7 @@
 		};
 
 		memory@8be00000 {
-			reg = <0x00 0x8be00000 0x00 0x2200000>;
+			reg = <0x00 0x8be00000 0x00 0x1e00000>;
 			no-map;
 			phandle = <0x105>;
 		};
@@ -941,52 +941,62 @@
 			phandle = <0x23d>;
 		};
 
-		memory@8e000000 {
-			reg = <0x00 0x8e000000 0x00 0x9600000>;
+		memory@8dc00000 {
+			reg = <0x00 0x8dc00000 0x00 0xa000000>;
 			no-map;
 			phandle = <0x9e>;
 		};
 
-		memory@97600000 {
-			reg = <0x00 0x97600000 0x00 0x500000>;
+		memory@97c00000 {
+			reg = <0x00 0x97c00000 0x00 0x500000>;
 			no-map;
 			phandle = <0x15c>;
 		};
 
-		memory@97b00000 {
-			reg = <0x00 0x97b00000 0x00 0x1400000>;
+		memory@98100000 {
+			reg = <0x00 0x98100000 0x00 0x1400000>;
 			no-map;
 			phandle = <0x92>;
 		};
 
-		memory@98f00000 {
-			reg = <0x00 0x98f00000 0x00 0x10000>;
+		memory@99500000 {
+			reg = <0x00 0x99500000 0x00 0x10000>;
 			no-map;
 			phandle = <0x8f>;
 		};
 
-		memory@98f10000 {
-			reg = <0x00 0x98f10000 0x00 0x5000>;
+		memory@99510000 {
+			reg = <0x00 0x99510000 0x00 0x5000>;
 			no-map;
 			phandle = <0x23e>;
 		};
 
-		memory@98f15000 {
-			reg = <0x00 0x98f15000 0x00 0x2000>;
+		memory@99515000 {
+			reg = <0x00 0x99515000 0x00 0x2000>;
 			no-map;
 			phandle = <0x99>;
 		};
 
-		memory@99000000 {
-			reg = <0x00 0x99000000 0x00 0x100000>;
+		memory@99600000 {
+			reg = <0x00 0x99600000 0x00 0x100000>;
 			no-map;
 			phandle = <0x23f>;
 		};
 
-		memory@99100000 {
-			reg = <0x00 0x99100000 0x00 0x1400000>;
+		memory@99700000 {
+			reg = <0x00 0x99700000 0x00 0x1400000>;
 			no-map;
 			phandle = <0xcd>;
+		};
+
+		param_mem@ac200000 {
+			reg = <0x00 0xac200000 0x00 0x100000>;
+			no-map;
+		};
+
+		mtp_mem@ac300000 {
+			reg = <0x00 0xac300000 0x00 0xb00000>;
+			no-map;
 		};
 
 		memory@a4c00000 {
@@ -1022,6 +1032,7 @@
 
 		splash_region@9c000000 {
 			reg = <0x00 0x9c000000 0x00 0x2400000>;
+			no-map;
 			iommu-addresses = <0x28 0x00 0x9c000000 0x00 0x2400000>;
 			phandle = <0x113>;
 		};
@@ -12474,14 +12485,14 @@
 		ion_spss_mem = "/reserved-memory/ion-spss-region";
 		xbl_aop_mem = "/reserved-memory/memory@85e40000";
 		removed_mem = "/reserved-memory/memory@89d00000";
-		mpss_mem = "/reserved-memory/memory@8e000000";
-		venus_mem = "/reserved-memory/memory@97600000";
-		slpi_mem = "/reserved-memory/memory@97b00000";
-		ipa_fw_mem = "/reserved-memory/memory@98f00000";
-		ipa_gsi_mem = "/reserved-memory/memory@98f10000";
-		gpu_mem = "/reserved-memory/memory@98f15000";
-		spss_mem = "/reserved-memory/memory@99000000";
-		cdsp_mem = "/reserved-memory/memory@99100000";
+		mpss_mem = "/reserved-memory/memory@8dc00000";
+		venus_mem = "/reserved-memory/memory@97c00000";
+		slpi_mem = "/reserved-memory/memory@98100000";
+		ipa_fw_mem = "/reserved-memory/memory@99500000";
+		ipa_gsi_mem = "/reserved-memory/memory@99510000";
+		gpu_mem = "/reserved-memory/memory@99515000";
+		spss_mem = "/reserved-memory/memory@99600000";
+		cdsp_mem = "/reserved-memory/memory@99700000";
 		cdsp_sec_mem = "/reserved-memory/memory@a4c00000";
 		rmtfs_mem = "/reserved-memory/memory@df000000";
 		dfps_data_mem = "/reserved-memory/memory@e3300000";
